@@ -346,14 +346,17 @@
             background: rgba(255,255,255,0.05);
             border: 1px solid rgba(255,255,255,0.1);
             color: white;
-            width: 36px;
+            min-width: 36px;
             height: 36px;
+            padding: 0 12px;
             border-radius: 6px;
             cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
             transition: all 0.3s;
+            font-size: 12px;
+            white-space: nowrap;
         }
 
         .icon-btn:hover {
@@ -406,12 +409,12 @@
         };
 
         const DEFAULT_THEME = {
-            primaryColor: '#667eea',
-            secondaryColor: '#764ba2',
-            accentColor: '#f093fb',
-            bgGradientStart: '#0f0c29',
-            bgGradientMid: '#302b63',
-            bgGradientEnd: '#24243e',
+            primaryColor: '#00b4d8',
+            secondaryColor: '#0077b6',
+            accentColor: '#90e0ef',
+            bgGradientStart: '#03045e',
+            bgGradientMid: '#023e8a',
+            bgGradientEnd: '#0077b6',
             fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif'
         };
 
@@ -491,13 +494,30 @@
                 description: '',
                 url: '',
                 category: 'Web Apps',
-                icon: '🎨'
+                icon: '🎨',
+                customCategory: ''
             });
             const [themeForm, setThemeForm] = useState(DEFAULT_THEME);
+            const [showEmojiPicker, setShowEmojiPicker] = useState(false);
+
+            const commonEmojis = [
+                '🚀', '🎨', '🎮', '💡', '📊', '🔧', '⚡', '🌟', '💻', '📱',
+                '🎯', '🎪', '🎭', '🎬', '📈', '📉', '🗂️', '📝', '✨', '🔥',
+                '🌈', '🎵', '🎸', '📷', '🎥', '🏆', '🎓', '📚', '🔬', '🧪',
+                '🎲', '🃏', '🎰', '🧩', '🎨', '🖼️', '🗺️', '📍', '🌍', '🌎',
+                '💰', '💳', '🏪', '🛒', '📦', '🎁', '🔐', '🔑', '🛠️', '⚙️'
+            ];
 
             useEffect(() => {
                 initializeData();
-                loadData();
+                const savedArtifacts = storage.get(STORAGE_KEYS.ARTIFACTS) || [];
+                const savedCategories = storage.get(STORAGE_KEYS.CATEGORIES) || [];
+                const savedTheme = storage.get(STORAGE_KEYS.THEME) || DEFAULT_THEME;
+                
+                setArtifacts(savedArtifacts);
+                setCategories(savedCategories);
+                setTheme(savedTheme);
+                setThemeForm(savedTheme);
             }, []);
 
             const loadData = () => {
@@ -554,14 +574,14 @@
             };
 
             const THEME_PRESETS = {
-                purple: DEFAULT_THEME,
-                ocean: {
-                    primaryColor: '#00b4d8',
-                    secondaryColor: '#0077b6',
-                    accentColor: '#90e0ef',
-                    bgGradientStart: '#03045e',
-                    bgGradientMid: '#023e8a',
-                    bgGradientEnd: '#0077b6',
+                ocean: DEFAULT_THEME,
+                purple: {
+                    primaryColor: '#667eea',
+                    secondaryColor: '#764ba2',
+                    accentColor: '#f093fb',
+                    bgGradientStart: '#0f0c29',
+                    bgGradientMid: '#302b63',
+                    bgGradientEnd: '#24243e',
                     fontFamily: DEFAULT_THEME.fontFamily
                 },
                 forest: {
@@ -609,8 +629,10 @@
                     description: '',
                     url: '',
                     category: categories[0] || 'Web Apps',
-                    icon: '🎨'
+                    icon: '🎨',
+                    customCategory: ''
                 });
+                setShowEmojiPicker(false);
                 setShowArtifactModal(true);
             };
 
@@ -621,24 +643,37 @@
                     description: artifact.description,
                     url: artifact.url,
                     category: artifact.category,
-                    icon: artifact.icon
+                    icon: artifact.icon,
+                    customCategory: ''
                 });
+                setShowEmojiPicker(false);
                 setShowArtifactModal(true);
             };
 
             const handleSaveArtifact = () => {
                 const newArtifacts = [...artifacts];
+                const finalCategory = formData.customCategory.trim() || formData.category;
+                
+                // Add new category if it doesn't exist
+                let updatedCategories = categories;
+                if (formData.customCategory.trim() && !categories.includes(formData.customCategory.trim())) {
+                    updatedCategories = [...categories, formData.customCategory.trim()];
+                    storage.set(STORAGE_KEYS.CATEGORIES, updatedCategories);
+                    setCategories(updatedCategories);
+                }
                 
                 if (editingArtifact) {
                     const index = newArtifacts.findIndex(a => a.id === editingArtifact.id);
                     newArtifacts[index] = {
                         ...editingArtifact,
-                        ...formData
+                        ...formData,
+                        category: finalCategory
                     };
                 } else {
                     newArtifacts.push({
                         id: Date.now().toString(),
                         ...formData,
+                        category: finalCategory,
                         published: true,
                         createdAt: new Date().toISOString()
                     });
@@ -752,8 +787,19 @@
                                     e('button', { 
                                         className: 'icon-btn',
                                         onClick: () => togglePublish(artifact.id),
-                                        title: artifact.published ? 'Unpublish' : 'Publish'
-                                    }, artifact.published ? '👁️' : '👁️‍🗨️'),
+                                        title: artifact.published ? 'Unpublish' : 'Publish',
+                                        style: {
+                                            background: artifact.published 
+                                                ? 'rgba(34, 197, 94, 0.2)' 
+                                                : 'rgba(239, 68, 68, 0.2)',
+                                            borderColor: artifact.published 
+                                                ? '#22c55e' 
+                                                : '#ef4444',
+                                            color: artifact.published 
+                                                ? '#22c55e' 
+                                                : '#ef4444'
+                                        }
+                                    }, artifact.published ? '✓ Published' : '✗ Draft'),
                                     e('button', { 
                                         className: 'icon-btn',
                                         onClick: () => handleEditArtifact(artifact),
@@ -784,7 +830,7 @@
                         onChange: (ev) => setSelectedCategory(ev.target.value)
                     },
                         e('option', { value: 'All' }, 'All Categories'),
-                        categories.map(cat => 
+                        categories.length > 0 && categories.map(cat => 
                             e('option', { key: cat, value: cat }, cat)
                         )
                     )
@@ -839,14 +885,7 @@
                         e('button', { 
                             className: 'btn btn-primary',
                             onClick: handleLogin
-                        }, 'Login'),
-                        e('p', { 
-                            style: {
-                                marginTop: '15px',
-                                color: 'rgba(255,255,255,0.5)',
-                                fontSize: '12px'
-                            }
-                        }, 'Default password: admin123')
+                        }, 'Login')
                     )
                 ),
 
@@ -895,7 +934,7 @@
                             e('label', null, 'Category'),
                             e('select', {
                                 value: formData.category,
-                                onChange: (ev) => setFormData({...formData, category: ev.target.value})
+                                onChange: (ev) => setFormData({...formData, category: ev.target.value, customCategory: ''})
                             },
                                 categories.map(cat => 
                                     e('option', { key: cat, value: cat }, cat)
@@ -903,14 +942,79 @@
                             )
                         ),
                         e('div', { className: 'form-group' },
-                            e('label', null, 'Icon (emoji)'),
+                            e('label', null, 'Or Create New Category'),
                             e('input', {
                                 type: 'text',
-                                value: formData.icon,
-                                onChange: (ev) => setFormData({...formData, icon: ev.target.value}),
-                                placeholder: '🎨',
-                                maxLength: 2
+                                value: formData.customCategory,
+                                onChange: (ev) => setFormData({...formData, customCategory: ev.target.value}),
+                                placeholder: 'Type a new category name...'
                             })
+                        ),
+                        e('div', { className: 'form-group' },
+                            e('label', null, 'Icon'),
+                            e('div', { style: { position: 'relative' } },
+                                e('input', {
+                                    type: 'text',
+                                    value: formData.icon,
+                                    onChange: (ev) => setFormData({...formData, icon: ev.target.value}),
+                                    placeholder: '🎨',
+                                    maxLength: 2,
+                                    style: { paddingRight: '100px' }
+                                }),
+                                e('button', {
+                                    type: 'button',
+                                    className: 'btn btn-secondary',
+                                    onClick: () => setShowEmojiPicker(!showEmojiPicker),
+                                    style: {
+                                        position: 'absolute',
+                                        right: '5px',
+                                        top: '5px',
+                                        padding: '8px 16px',
+                                        margin: 0
+                                    }
+                                }, showEmojiPicker ? 'Close' : 'Pick Emoji')
+                            ),
+                            showEmojiPicker && e('div', {
+                                style: {
+                                    display: 'grid',
+                                    gridTemplateColumns: 'repeat(10, 1fr)',
+                                    gap: '5px',
+                                    padding: '10px',
+                                    background: 'rgba(255,255,255,0.05)',
+                                    borderRadius: '8px',
+                                    marginTop: '10px',
+                                    maxHeight: '200px',
+                                    overflowY: 'auto'
+                                }
+                            },
+                                commonEmojis.map((emoji, idx) =>
+                                    e('button', {
+                                        key: idx,
+                                        type: 'button',
+                                        onClick: () => {
+                                            setFormData({...formData, icon: emoji});
+                                            setShowEmojiPicker(false);
+                                        },
+                                        style: {
+                                            fontSize: '24px',
+                                            padding: '8px',
+                                            background: 'rgba(255,255,255,0.05)',
+                                            border: '1px solid rgba(255,255,255,0.1)',
+                                            borderRadius: '6px',
+                                            cursor: 'pointer',
+                                            transition: 'all 0.2s'
+                                        },
+                                        onMouseOver: (ev) => {
+                                            ev.currentTarget.style.background = 'rgba(255,255,255,0.15)';
+                                            ev.currentTarget.style.transform = 'scale(1.2)';
+                                        },
+                                        onMouseOut: (ev) => {
+                                            ev.currentTarget.style.background = 'rgba(255,255,255,0.05)';
+                                            ev.currentTarget.style.transform = 'scale(1)';
+                                        }
+                                    }, emoji)
+                                )
+                            )
                         ),
                         e('div', null,
                             e('button', { 
