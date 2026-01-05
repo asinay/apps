@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Artifacts Portfolio</title>
+    <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+    <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            color: #ffffff;
+            min-height: 100vh;
+        }
+
+        .app {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            padding: 40px 20px;
+            border-bottom: 2px solid rgba(255,255,255,0.1);
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 3em;
+            background: linear-gradient(45deg, #667eea, #764ba2, #f093fb);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: rgba(255,255,255,0.7);
+            font-size: 1.2em;
+        }
+
+        .admin-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(102, 126, 234, 0.2);
+            border: 1px solid #667eea;
+            color: #667eea;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+
+        .admin-btn:hover {
+            background: rgba(102, 126, 234, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .search-box, .filter-select {
+            padding: 12px 20px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 8px;
+            color: white;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .filter-select {
+            min-width: 150px;
+        }
+
+        .search-box:focus, .filter-select:focus {
+            border-color: #667eea;
+            background: rgba(255,255,255,0.08);
+        }
+
+        .artifacts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .artifact-card {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .artifact-card:hover {
+            transform: translateY(-5px);
+            border-color: #667eea;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+
+        .artifact-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .artifact-card:hover::before {
+            opacity: 1;
+        }
+
+        .artifact-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        .artifact-title {
+            font-size: 1.5em;
+            margin-bottom: 10px;
+            color: #ffffff;
+        }
+
+        .artifact-description {
+            color: rgba(255,255,255,0.7);
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .artifact-category {
+            display: inline-block;
+            padding: 5px 12px;
+            background: rgba(102, 126, 234, 0.2);
+            border: 1px solid #667eea;
+            border-radius: 20px;
+            font-size: 12px;
+            color: #667eea;
+        }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: #1a1a2e;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 30px;
+            max-width: 600px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            font-size: 1.8em;
+            color: #ffffff;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: rgba(255,255,255,0.6);
+            font-size: 24px;
+            cursor: pointer;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: color 0.3s;
+        }
+
+        .close-btn:hover {
+            color: #ffffff;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: rgba(255,255,255,0.9);
+            font-size: 14px;
+        }
+
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 12px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 8px;
+            color: white;
+            font-size: 14px;
+            font-family: inherit;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+            border-color: #667eea;
+            background: rgba(255,255,255,0.08);
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+            margin-right: 10px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255,255,255,0.1);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255,255,255,0.15);
+        }
+
+        .btn-danger {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+            border: 1px solid #ef4444;
+        }
+
+        .btn-danger:hover {
+            background: rgba(239, 68, 68, 0.3);
+        }
+
+        .admin-panel {
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 40px;
+        }
+
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .admin-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .admin-item {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 8px;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .admin-item-info h3 {
+            margin-bottom: 5px;
+            color: #ffffff;
+        }
+
+        .admin-item-info p {
+            color: rgba(255,255,255,0.6);
+            font-size: 14px;
+        }
+
+        .admin-item-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .icon-btn {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .icon-btn:hover {
+            background: rgba(255,255,255,0.1);
+            transform: scale(1.1);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: rgba(255,255,255,0.5);
+        }
+
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2em;
+            }
+
+            .artifacts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .admin-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script>
+        const e = React.createElement;
+        const { useState, useEffect } = React;
+
+        // Storage utilities
+        const STORAGE_KEYS = {
+            ARTIFACTS: 'artifacts_portfolio_data',
+            ADMIN_PASSWORD: 'artifacts_admin_password',
+            CATEGORIES: 'artifacts_categories',
+            THEME: 'artifacts_theme'
+        };
+
+        const DEFAULT_THEME = {
+            primaryColor: '#667eea',
+            secondaryColor: '#764ba2',
+            accentColor: '#f093fb',
+            bgGradientStart: '#0f0c29',
+            bgGradientMid: '#302b63',
+            bgGradientEnd: '#24243e',
+            fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif'
+        };
+
+        const storage = {
+            get: (key) => {
+                try {
+                    const data = localStorage.getItem(key);
+                    return data ? JSON.parse(data) : null;
+                } catch (err) {
+                    console.error('Storage get error:', err);
+                    return null;
+                }
+            },
+            set: (key, value) => {
+                try {
+                    localStorage.setItem(key, JSON.stringify(value));
+                    return true;
+                } catch (err) {
+                    console.error('Storage set error:', err);
+                    return false;
+                }
+            }
+        };
+
+        // Simple hash function for password
+        const hashPassword = (password) => {
+            let hash = 0;
+            for (let i = 0; i < password.length; i++) {
+                const char = password.charCodeAt(i);
+                hash = ((hash << 5) - hash) + char;
+                hash = hash & hash;
+            }
+            return hash.toString();
+        };
+
+        // Initialize default data
+        const initializeData = () => {
+            if (!storage.get(STORAGE_KEYS.ADMIN_PASSWORD)) {
+                storage.set(STORAGE_KEYS.ADMIN_PASSWORD, hashPassword('admin123'));
+            }
+            if (!storage.get(STORAGE_KEYS.CATEGORIES)) {
+                storage.set(STORAGE_KEYS.CATEGORIES, ['Web Apps', 'Games', 'Tools', 'Visualizations', 'Creative']);
+            }
+            if (!storage.get(STORAGE_KEYS.THEME)) {
+                storage.set(STORAGE_KEYS.THEME, DEFAULT_THEME);
+            }
+            if (!storage.get(STORAGE_KEYS.ARTIFACTS)) {
+                storage.set(STORAGE_KEYS.ARTIFACTS, [
+                    {
+                        id: '1',
+                        title: 'Example Artifact',
+                        description: 'This is a sample artifact. Use the admin panel to add your own!',
+                        url: '#',
+                        category: 'Web Apps',
+                        icon: '🚀',
+                        published: true,
+                        createdAt: new Date().toISOString()
+                    }
+                ]);
+            }
+        };
+
+        function App() {
+            const [artifacts, setArtifacts] = useState([]);
+            const [categories, setCategories] = useState([]);
+            const [theme, setTheme] = useState(DEFAULT_THEME);
+            const [searchTerm, setSearchTerm] = useState('');
+            const [selectedCategory, setSelectedCategory] = useState('All');
+            const [isAdmin, setIsAdmin] = useState(false);
+            const [showLoginModal, setShowLoginModal] = useState(false);
+            const [showArtifactModal, setShowArtifactModal] = useState(false);
+            const [showThemeModal, setShowThemeModal] = useState(false);
+            const [editingArtifact, setEditingArtifact] = useState(null);
+            const [password, setPassword] = useState('');
+            const [formData, setFormData] = useState({
+                title: '',
+                description: '',
+                url: '',
+                category: 'Web Apps',
+                icon: '🎨'
+            });
+            const [themeForm, setThemeForm] = useState(DEFAULT_THEME);
+
+            useEffect(() => {
+                initializeData();
+                loadData();
+            }, []);
+
+            const loadData = () => {
+                setArtifacts(storage.get(STORAGE_KEYS.ARTIFACTS) || []);
+                setCategories(storage.get(STORAGE_KEYS.CATEGORIES) || []);
+                const savedTheme = storage.get(STORAGE_KEYS.THEME) || DEFAULT_THEME;
+                setTheme(savedTheme);
+                setThemeForm(savedTheme);
+            };
+
+            const handleLogin = () => {
+                const storedHash = storage.get(STORAGE_KEYS.ADMIN_PASSWORD);
+                if (hashPassword(password) === storedHash) {
+                    setIsAdmin(true);
+                    setShowLoginModal(false);
+                    setPassword('');
+                } else {
+                    alert('Invalid password');
+                }
+            };
+
+            const handleLogout = () => {
+                setIsAdmin(false);
+            };
+
+            const handleChangePassword = () => {
+                const newPassword = prompt('Enter new password:');
+                if (newPassword && newPassword.length >= 6) {
+                    storage.set(STORAGE_KEYS.ADMIN_PASSWORD, hashPassword(newPassword));
+                    alert('Password changed successfully!');
+                } else {
+                    alert('Password must be at least 6 characters');
+                }
+            };
+
+            const handleOpenThemeEditor = () => {
+                setThemeForm(theme);
+                setShowThemeModal(true);
+            };
+
+            const handleSaveTheme = () => {
+                storage.set(STORAGE_KEYS.THEME, themeForm);
+                setTheme(themeForm);
+                setShowThemeModal(false);
+            };
+
+            const handleResetTheme = () => {
+                if (confirm('Reset to default theme?')) {
+                    storage.set(STORAGE_KEYS.THEME, DEFAULT_THEME);
+                    setTheme(DEFAULT_THEME);
+                    setThemeForm(DEFAULT_THEME);
+                    setShowThemeModal(false);
+                }
+            };
+
+            const THEME_PRESETS = {
+                purple: DEFAULT_THEME,
+                ocean: {
+                    primaryColor: '#00b4d8',
+                    secondaryColor: '#0077b6',
+                    accentColor: '#90e0ef',
+                    bgGradientStart: '#03045e',
+                    bgGradientMid: '#023e8a',
+                    bgGradientEnd: '#0077b6',
+                    fontFamily: DEFAULT_THEME.fontFamily
+                },
+                forest: {
+                    primaryColor: '#52b788',
+                    secondaryColor: '#2d6a4f',
+                    accentColor: '#95d5b2',
+                    bgGradientStart: '#081c15',
+                    bgGradientMid: '#1b4332',
+                    bgGradientEnd: '#2d6a4f',
+                    fontFamily: DEFAULT_THEME.fontFamily
+                },
+                sunset: {
+                    primaryColor: '#fb8500',
+                    secondaryColor: '#d00000',
+                    accentColor: '#ffb703',
+                    bgGradientStart: '#370617',
+                    bgGradientMid: '#6a040f',
+                    bgGradientEnd: '#9d0208',
+                    fontFamily: DEFAULT_THEME.fontFamily
+                },
+                midnight: {
+                    primaryColor: '#7209b7',
+                    secondaryColor: '#3a0ca3',
+                    accentColor: '#b5179e',
+                    bgGradientStart: '#10002b',
+                    bgGradientMid: '#240046',
+                    bgGradientEnd: '#3c096c',
+                    fontFamily: DEFAULT_THEME.fontFamily
+                },
+                minimal: {
+                    primaryColor: '#2b2d42',
+                    secondaryColor: '#8d99ae',
+                    accentColor: '#edf2f4',
+                    bgGradientStart: '#edf2f4',
+                    bgGradientMid: '#d8dce6',
+                    bgGradientEnd: '#cbd2dd',
+                    fontFamily: DEFAULT_THEME.fontFamily
+                }
+            };
+
+            const handleAddArtifact = () => {
+                setEditingArtifact(null);
+                setFormData({
+                    title: '',
+                    description: '',
+                    url: '',
+                    category: categories[0] || 'Web Apps',
+                    icon: '🎨'
+                });
+                setShowArtifactModal(true);
+            };
+
+            const handleEditArtifact = (artifact) => {
+                setEditingArtifact(artifact);
+                setFormData({
+                    title: artifact.title,
+                    description: artifact.description,
+                    url: artifact.url,
+                    category: artifact.category,
+                    icon: artifact.icon
+                });
+                setShowArtifactModal(true);
+            };
+
+            const handleSaveArtifact = () => {
+                const newArtifacts = [...artifacts];
+                
+                if (editingArtifact) {
+                    const index = newArtifacts.findIndex(a => a.id === editingArtifact.id);
+                    newArtifacts[index] = {
+                        ...editingArtifact,
+                        ...formData
+                    };
+                } else {
+                    newArtifacts.push({
+                        id: Date.now().toString(),
+                        ...formData,
+                        published: true,
+                        createdAt: new Date().toISOString()
+                    });
+                }
+
+                storage.set(STORAGE_KEYS.ARTIFACTS, newArtifacts);
+                setArtifacts(newArtifacts);
+                setShowArtifactModal(false);
+            };
+
+            const handleDeleteArtifact = (id) => {
+                if (confirm('Are you sure you want to delete this artifact?')) {
+                    const newArtifacts = artifacts.filter(a => a.id !== id);
+                    storage.set(STORAGE_KEYS.ARTIFACTS, newArtifacts);
+                    setArtifacts(newArtifacts);
+                }
+            };
+
+            const togglePublish = (id) => {
+                const newArtifacts = artifacts.map(a => 
+                    a.id === id ? { ...a, published: !a.published } : a
+                );
+                storage.set(STORAGE_KEYS.ARTIFACTS, newArtifacts);
+                setArtifacts(newArtifacts);
+            };
+
+            const filteredArtifacts = artifacts
+                .filter(a => !isAdmin ? a.published : true)
+                .filter(a => selectedCategory === 'All' || a.category === selectedCategory)
+                .filter(a => a.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                           a.description.toLowerCase().includes(searchTerm.toLowerCase()));
+
+            return e('div', { className: 'app' },
+                e('style', null, `
+                    body {
+                        background: linear-gradient(135deg, ${theme.bgGradientStart}, ${theme.bgGradientMid}, ${theme.bgGradientEnd});
+                        font-family: ${theme.fontFamily};
+                    }
+                    .header h1 {
+                        background: linear-gradient(45deg, ${theme.primaryColor}, ${theme.secondaryColor}, ${theme.accentColor});
+                        -webkit-background-clip: text;
+                        -webkit-text-fill-color: transparent;
+                        background-clip: text;
+                    }
+                    .admin-btn {
+                        border-color: ${theme.primaryColor};
+                        color: ${theme.primaryColor};
+                        background: rgba(${parseInt(theme.primaryColor.slice(1,3), 16)}, ${parseInt(theme.primaryColor.slice(3,5), 16)}, ${parseInt(theme.primaryColor.slice(5,7), 16)}, 0.2);
+                    }
+                    .admin-btn:hover {
+                        background: rgba(${parseInt(theme.primaryColor.slice(1,3), 16)}, ${parseInt(theme.primaryColor.slice(3,5), 16)}, ${parseInt(theme.primaryColor.slice(5,7), 16)}, 0.3);
+                    }
+                    .search-box:focus, .filter-select:focus {
+                        border-color: ${theme.primaryColor};
+                    }
+                    .artifact-card:hover {
+                        border-color: ${theme.primaryColor};
+                        box-shadow: 0 10px 30px rgba(${parseInt(theme.primaryColor.slice(1,3), 16)}, ${parseInt(theme.primaryColor.slice(3,5), 16)}, ${parseInt(theme.primaryColor.slice(5,7), 16)}, 0.3);
+                    }
+                    .artifact-card::before {
+                        background: linear-gradient(90deg, ${theme.primaryColor}, ${theme.secondaryColor});
+                    }
+                    .artifact-category {
+                        background: rgba(${parseInt(theme.primaryColor.slice(1,3), 16)}, ${parseInt(theme.primaryColor.slice(3,5), 16)}, ${parseInt(theme.primaryColor.slice(5,7), 16)}, 0.2);
+                        border-color: ${theme.primaryColor};
+                        color: ${theme.primaryColor};
+                    }
+                    .btn-primary {
+                        background: linear-gradient(45deg, ${theme.primaryColor}, ${theme.secondaryColor});
+                    }
+                    .btn-primary:hover {
+                        box-shadow: 0 5px 15px rgba(${parseInt(theme.primaryColor.slice(1,3), 16)}, ${parseInt(theme.primaryColor.slice(3,5), 16)}, ${parseInt(theme.primaryColor.slice(5,7), 16)}, 0.4);
+                    }
+                `),
+                e('button', { 
+                    className: 'admin-btn',
+                    onClick: () => isAdmin ? handleLogout() : setShowLoginModal(true)
+                }, isAdmin ? '🔓 Logout' : '🔒 Admin'),
+
+                e('div', { className: 'header' },
+                    e('h1', null, 'My Artifacts Portfolio'),
+                    e('p', null, 'A collection of interactive apps and tools built with Claude')
+                ),
+
+                isAdmin && e('div', { className: 'admin-panel' },
+                    e('div', { className: 'admin-header' },
+                        e('h2', null, 'Admin Panel'),
+                        e('div', { style: { display: 'flex', gap: '10px' } },
+                            e('button', { 
+                                className: 'btn btn-primary',
+                                onClick: handleAddArtifact
+                            }, '+ Add New Artifact'),
+                            e('button', { 
+                                className: 'btn btn-secondary',
+                                onClick: handleOpenThemeEditor
+                            }, '🎨 Customize Theme'),
+                            e('button', { 
+                                className: 'btn btn-secondary',
+                                onClick: handleChangePassword
+                            }, '🔐 Change Password')
+                        )
+                    ),
+                    e('div', { className: 'admin-list' },
+                        artifacts.map(artifact => 
+                            e('div', { key: artifact.id, className: 'admin-item' },
+                                e('div', { className: 'admin-item-info' },
+                                    e('h3', null, `${artifact.icon} ${artifact.title}`),
+                                    e('p', null, `${artifact.category} • ${artifact.published ? 'Published' : 'Draft'}`)
+                                ),
+                                e('div', { className: 'admin-item-actions' },
+                                    e('button', { 
+                                        className: 'icon-btn',
+                                        onClick: () => togglePublish(artifact.id),
+                                        title: artifact.published ? 'Unpublish' : 'Publish'
+                                    }, artifact.published ? '👁️' : '👁️‍🗨️'),
+                                    e('button', { 
+                                        className: 'icon-btn',
+                                        onClick: () => handleEditArtifact(artifact),
+                                        title: 'Edit'
+                                    }, '✏️'),
+                                    e('button', { 
+                                        className: 'icon-btn',
+                                        onClick: () => handleDeleteArtifact(artifact.id),
+                                        title: 'Delete'
+                                    }, '🗑️')
+                                )
+                            )
+                        )
+                    )
+                ),
+
+                e('div', { className: 'controls' },
+                    e('input', {
+                        type: 'text',
+                        className: 'search-box',
+                        placeholder: 'Search artifacts...',
+                        value: searchTerm,
+                        onChange: (ev) => setSearchTerm(ev.target.value)
+                    }),
+                    e('select', {
+                        className: 'filter-select',
+                        value: selectedCategory,
+                        onChange: (ev) => setSelectedCategory(ev.target.value)
+                    },
+                        e('option', { value: 'All' }, 'All Categories'),
+                        categories.map(cat => 
+                            e('option', { key: cat, value: cat }, cat)
+                        )
+                    )
+                ),
+
+                filteredArtifacts.length === 0 
+                    ? e('div', { className: 'empty-state' },
+                        e('div', { className: 'empty-state-icon' }, '📦'),
+                        e('h2', null, 'No artifacts found'),
+                        e('p', null, isAdmin ? 'Click "Add New Artifact" to get started!' : 'Check back soon for new content!')
+                    )
+                    : e('div', { className: 'artifacts-grid' },
+                        filteredArtifacts.map(artifact =>
+                            e('div', {
+                                key: artifact.id,
+                                className: 'artifact-card',
+                                onClick: () => artifact.url && artifact.url !== '#' && window.open(artifact.url, '_blank')
+                            },
+                                e('div', { className: 'artifact-icon' }, artifact.icon),
+                                e('h3', { className: 'artifact-title' }, artifact.title),
+                                e('p', { className: 'artifact-description' }, artifact.description),
+                                e('span', { className: 'artifact-category' }, artifact.category)
+                            )
+                        )
+                    ),
+
+                showLoginModal && e('div', { 
+                    className: 'modal',
+                    onClick: () => setShowLoginModal(false)
+                },
+                    e('div', { 
+                        className: 'modal-content',
+                        onClick: (ev) => ev.stopPropagation()
+                    },
+                        e('div', { className: 'modal-header' },
+                            e('h2', { className: 'modal-title' }, 'Admin Login'),
+                            e('button', { 
+                                className: 'close-btn',
+                                onClick: () => setShowLoginModal(false)
+                            }, '×')
+                        ),
+                        e('div', { className: 'form-group' },
+                            e('label', null, 'Password'),
+                            e('input', {
+                                type: 'password',
+                                value: password,
+                                onChange: (ev) => setPassword(ev.target.value),
+                                onKeyPress: (ev) => ev.key === 'Enter' && handleLogin(),
+                                placeholder: 'Default: admin123'
+                            })
+                        ),
+                        e('button', { 
+                            className: 'btn btn-primary',
+                            onClick: handleLogin
+                        }, 'Login'),
+                        e('p', { 
+                            style: {
+                                marginTop: '15px',
+                                color: 'rgba(255,255,255,0.5)',
+                                fontSize: '12px'
+                            }
+                        }, 'Default password: admin123')
+                    )
+                ),
+
+                showArtifactModal && e('div', { 
+                    className: 'modal',
+                    onClick: () => setShowArtifactModal(false)
+                },
+                    e('div', { 
+                        className: 'modal-content',
+                        onClick: (ev) => ev.stopPropagation()
+                    },
+                        e('div', { className: 'modal-header' },
+                            e('h2', { className: 'modal-title' }, `${editingArtifact ? 'Edit' : 'Add'} Artifact`),
+                            e('button', { 
+                                className: 'close-btn',
+                                onClick: () => setShowArtifactModal(false)
+                            }, '×')
+                        ),
+                        e('div', { className: 'form-group' },
+                            e('label', null, 'Title'),
+                            e('input', {
+                                type: 'text',
+                                value: formData.title,
+                                onChange: (ev) => setFormData({...formData, title: ev.target.value}),
+                                placeholder: 'My Awesome Artifact'
+                            })
+                        ),
+                        e('div', { className: 'form-group' },
+                            e('label', null, 'Description'),
+                            e('textarea', {
+                                value: formData.description,
+                                onChange: (ev) => setFormData({...formData, description: ev.target.value}),
+                                placeholder: 'A brief description of what this artifact does...'
+                            })
+                        ),
+                        e('div', { className: 'form-group' },
+                            e('label', null, 'URL'),
+                            e('input', {
+                                type: 'text',
+                                value: formData.url,
+                                onChange: (ev) => setFormData({...formData, url: ev.target.value}),
+                                placeholder: 'https://example.com/artifact'
+                            })
+                        ),
+                        e('div', { className: 'form-group' },
+                            e('label', null, 'Category'),
+                            e('select', {
+                                value: formData.category,
+                                onChange: (ev) => setFormData({...formData, category: ev.target.value})
+                            },
+                                categories.map(cat => 
+                                    e('option', { key: cat, value: cat }, cat)
+                                )
+                            )
+                        ),
+                        e('div', { className: 'form-group' },
+                            e('label', null, 'Icon (emoji)'),
+                            e('input', {
+                                type: 'text',
+                                value: formData.icon,
+                                onChange: (ev) => setFormData({...formData, icon: ev.target.value}),
+                                placeholder: '🎨',
+                                maxLength: 2
+                            })
+                        ),
+                        e('div', null,
+                            e('button', { 
+                                className: 'btn btn-primary',
+                                onClick: handleSaveArtifact
+                            }, `${editingArtifact ? 'Update' : 'Create'} Artifact`),
+                            e('button', { 
+                                className: 'btn btn-secondary',
+                                onClick: () => setShowArtifactModal(false)
+                            }, 'Cancel')
+                        )
+                    )
+                ),
+
+                showThemeModal && e('div', { 
+                    className: 'modal',
+                    onClick: () => setShowThemeModal(false)
+                },
+                    e('div', { 
+                        className: 'modal-content',
+                        onClick: (ev) => ev.stopPropagation(),
+                        style: { maxWidth: '700px' }
+                    },
+                        e('div', { className: 'modal-header' },
+                            e('h2', { className: 'modal-title' }, 'Customize Theme'),
+                            e('button', { 
+                                className: 'close-btn',
+                                onClick: () => setShowThemeModal(false)
+                            }, '×')
+                        ),
+                        e('div', { style: { marginBottom: '20px' } },
+                            e('label', { style: { display: 'block', marginBottom: '10px', color: 'rgba(255,255,255,0.9)' } }, 'Quick Presets:'),
+                            e('div', { style: { display: 'flex', gap: '10px', flexWrap: 'wrap' } },
+                                Object.entries(THEME_PRESETS).map(([name, preset]) =>
+                                    e('button', {
+                                        key: name,
+                                        className: 'btn btn-secondary',
+                                        onClick: () => setThemeForm(preset),
+                                        style: { 
+                                            background: `linear-gradient(45deg, ${preset.primaryColor}, ${preset.secondaryColor})`,
+                                            color: 'white',
+                                            border: 'none'
+                                        }
+                                    }, name.charAt(0).toUpperCase() + name.slice(1))
+                                )
+                            )
+                        ),
+                        e('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '15px' } },
+                            e('div', { className: 'form-group' },
+                                e('label', null, 'Primary Color'),
+                                e('input', {
+                                    type: 'color',
+                                    value: themeForm.primaryColor,
+                                    onChange: (ev) => setThemeForm({...themeForm, primaryColor: ev.target.value}),
+                                    style: { height: '50px', cursor: 'pointer' }
+                                })
+                            ),
+                            e('div', { className: 'form-group' },
+                                e('label', null, 'Secondary Color'),
+                                e('input', {
+                                    type: 'color',
+                                    value: themeForm.secondaryColor,
+                                    onChange: (ev) => setThemeForm({...themeForm, secondaryColor: ev.target.value}),
+                                    style: { height: '50px', cursor: 'pointer' }
+                                })
+                            ),
+                            e('div', { className: 'form-group' },
+                                e('label', null, 'Accent Color'),
+                                e('input', {
+                                    type: 'color',
+                                    value: themeForm.accentColor,
+                                    onChange: (ev) => setThemeForm({...themeForm, accentColor: ev.target.value}),
+                                    style: { height: '50px', cursor: 'pointer' }
+                                })
+                            ),
+                            e('div', { className: 'form-group' },
+                                e('label', null, 'Background Start'),
+                                e('input', {
+                                    type: 'color',
+                                    value: themeForm.bgGradientStart,
+                                    onChange: (ev) => setThemeForm({...themeForm, bgGradientStart: ev.target.value}),
+                                    style: { height: '50px', cursor: 'pointer' }
+                                })
+                            ),
+                            e('div', { className: 'form-group' },
+                                e('label', null, 'Background Middle'),
+                                e('input', {
+                                    type: 'color',
+                                    value: themeForm.bgGradientMid,
+                                    onChange: (ev) => setThemeForm({...themeForm, bgGradientMid: ev.target.value}),
+                                    style: { height: '50px', cursor: 'pointer' }
+                                })
+                            ),
+                            e('div', { className: 'form-group' },
+                                e('label', null, 'Background End'),
+                                e('input', {
+                                    type: 'color',
+                                    value: themeForm.bgGradientEnd,
+                                    onChange: (ev) => setThemeForm({...themeForm, bgGradientEnd: ev.target.value}),
+                                    style: { height: '50px', cursor: 'pointer' }
+                                })
+                            )
+                        ),
+                        e('div', { style: { marginTop: '20px', display: 'flex', gap: '10px', justifyContent: 'space-between' } },
+                            e('button', { 
+                                className: 'btn btn-danger',
+                                onClick: handleResetTheme
+                            }, 'Reset to Default'),
+                            e('div', { style: { display: 'flex', gap: '10px' } },
+                                e('button', { 
+                                    className: 'btn btn-primary',
+                                    onClick: handleSaveTheme
+                                }, 'Save Theme'),
+                                e('button', { 
+                                    className: 'btn btn-secondary',
+                                    onClick: () => setShowThemeModal(false)
+                                }, 'Cancel')
+                            )
+                        )
+                    )
+                )
+            );
+        }
+
+        ReactDOM.render(e(App), document.getElementById('root'));
+    </script>
+</body>
+</html>
